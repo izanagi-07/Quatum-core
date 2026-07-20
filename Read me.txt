@@ -1,0 +1,63 @@
+# Sistema de Procesamiento de Transacciones Financieras
+
+#Hecho por: Isaid Daniel Apostol, Samuel Moreno Molina, Angel David Grajales. 
+
+Este proyecto implementa un sistema básico de gestión y procesamiento de transacciones comerciales y financieras en Python. Su arquitectura está diseñada aplicando los **Principios SOLID** (especialmente **SRP** y **OCP**), lo cual garantiza un código mantenible, extensible y altamente desacoplado.
+
+---
+
+## Principios de Diseño Aplicados (SOLID)
+
+1. **Principio de Responsabilidad Única (SRP - Single Responsibility Principle):**
+   - `ValidadorTransaccion`: Se encarga exclusivamente de la verificación y sanidad de los datos de entrada (nombre del cliente y monto).
+   - `CalculadoraDescuento`: Concentra la lógica de negocio y las reglas comerciales para el cálculo de descuentos aplicables.
+   - `GestorTransaccionPrincipal`: Actúa únicamente como orquestador del flujo del proceso de la transacción.
+
+2. **Principio de Abierto/Cerrado (OCP - Open/Closed Principle):**
+   - La arquitectura basada en la clase abstracta `ReporteBase` permite añadir nuevos formatos de salida (como `ReporteJSON` o `ReporteTexto`) sin necesidad de modificar el código existente en el orquestador principal.
+
+3. **Polimorfismo e Inyección de Dependencias:**
+   - `GestorTransaccionPrincipal` recibe la estrategia de reporte deseada (`generador_reporte`) de forma dinámica al procesar una transacción.
+
+---
+
+## Estructura y Componentes Principales
+
+| Clase | Responsabilidad / Descripción |
+| :--- | :--- |
+| **`ValidadorTransaccion`** | Valida que el nombre del cliente no esté vacío y que el monto sea estrictamente positivo ($>0$). |
+| **`CalculadoraDescuento`** | Aplica escalones de descuento comercial: <br> • **10%** para montos $\ge \$1,000,000$ <br> • **5%** para montos $\ge \$500,000$ <br> • **0%** para montos menores. |
+| **`ReporteBase`** | Clase base que define el método abstracto `generar()`. |
+| **`ReporteTexto`** | Genera un reporte formateado para consola en texto plano. |
+| **`ReporteJSON`** | Genera un reporte estructurado utilizando el estándar JSON. |
+| **`GestorTransaccionPrincipal`** | Coordinador que une validación, cálculo y generación del reporte. |
+
+---
+
+## Requisitos e Instalación
+
+* **Python 3.10** o superior.
+* No requiere dependencias de terceros (solo utiliza el módulo nativo `json`).
+
+---
+
+## Ejemplo de Uso
+
+```python
+from main import (
+    ValidadorTransaccion,
+    CalculadoraDescuento,
+    GestorTransaccionPrincipal,
+    ReporteJSON,
+    ReporteTexto
+)
+
+# 1. Instanciar componentes
+validador = ValidadorTransaccion()
+calculadora = CalculadoraDescuento()
+
+# 2. Inicializar el orquestador principal
+gestor = GestorTransaccionPrincipal(validador, calculadora)
+
+# 3. Procesar transacción especificando el formato de reporte deseado
+gestor.procesar_transaccion("Juan Pérez", 1200000.0, ReporteJSON())
